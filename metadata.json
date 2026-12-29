@@ -1,0 +1,9 @@
+{
+  "name": "Clube Dorama VIP",
+  "description": "Entre para o Clube Dorama VIP e acompanhe novos doramas, conteúdos e recomendações em um só lugar.",
+  "prompt": "Clube Dorama VIP - página de vendas e comunidade de doramas",
+  "permissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
