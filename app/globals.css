@@ -130,3 +130,32 @@ body {
 .funnel-step-enter {
   animation: funnelFadeIn 220ms ease-out;
 }
+
+@keyframes funnelMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.funnel-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: funnelMarquee 26s linear infinite;
+  will-change: transform;
+}
+
+.funnel-marquee:hover .funnel-marquee-track,
+.funnel-marquee:active .funnel-marquee-track,
+.funnel-marquee-paused .funnel-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .funnel-marquee-track {
+    animation: none;
+  }
+}
+

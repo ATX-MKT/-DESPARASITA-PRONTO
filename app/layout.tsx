@@ -14,8 +14,8 @@ export const metadata: Metadata = {
       'Descubra o truque natural caseiro de 9 dias que ajuda a eliminar as dores nas articulações e a inflamação causada por parasitas.',
   },
   icons: {
-    icon: '/assets/5ee22f250d0c5447-MFpWe-logo-desparasitacao-articular-com-fundo-branco.png',
-    apple: '/assets/5ee22f250d0c5447-MFpWe-logo-desparasitacao-articular-com-fundo-branco.png',
+    icon: '/funnel-images/logo.webp',
+    apple: '/funnel-images/logo.webp',
   },
 }
 
@@ -57,7 +57,8 @@ t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '${META_PIXEL_ID}');
-fbq('track', 'PageView');`}
+fbq('track', 'PageView');
+fbq('track', 'ViewContent', { content_name: 'Protocolo Limpa Dor' });`}
         </Script>
         <noscript>
           <img
@@ -65,6 +66,13 @@ fbq('track', 'PageView');`}
             width="1"
             style={{ display: 'none' }}
             src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`}
+            alt=""
+          />
+          <img
+            height="1"
+            width="1"
+            style={{ display: 'none' }}
+            src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=ViewContent&noscript=1`}
             alt=""
           />
         </noscript>

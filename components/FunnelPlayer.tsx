@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, ChevronLeft, ChevronRight, Pause, Play, Volume2 } from 'lucide-react'
+import { Check, ChevronLeft, Pause, Play, Star, Volume2, X } from 'lucide-react'
 
 export interface FunnelImage {
   src: string | null
@@ -26,6 +26,7 @@ export interface FunnelQuoteItem {
   activity?: string
   rate?: number | null
   image?: FunnelImage
+  photo?: FunnelImage
 }
 
 export interface FunnelCarouselItem {
@@ -217,57 +218,76 @@ function WhatsAppAudio({
 }
 
 function ImageCarousel({ items }: { items: FunnelCarouselItem[] }) {
-  const [index, setIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [previewSrc, setPreviewSrc] = useState<string | null>(null)
   if (!items.length) return null
-  const active = items[index % items.length]
 
   return (
     <div className="w-full">
-      <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 shadow-sm">
-        {active?.image?.src ? (
-          <img
-            src={active.image.src}
-            alt={`Depoimento ${index + 1}`}
-            className="w-full h-auto object-contain max-h-[520px] mx-auto"
-          />
-        ) : null}
-        {items.length > 1 ? (
-          <>
-            <button
-              type="button"
-              onClick={() => setIndex((i) => (i - 1 + items.length) % items.length)}
-              aria-label="Anterior"
-              className="absolute left-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-gray-800 shadow hover:bg-white cursor-pointer"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setIndex((i) => (i + 1) % items.length)}
-              aria-label="Próximo"
-              className="absolute right-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-gray-800 shadow hover:bg-white cursor-pointer"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </>
-        ) : null}
+      <div
+        className={`funnel-marquee relative overflow-hidden rounded-2xl bg-gray-50/70 py-3 ${
+          paused || previewSrc ? 'funnel-marquee-paused' : ''
+        }`}
+        onTouchStart={() => setPaused(true)}
+        onTouchEnd={() => setPaused(false)}
+      >
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-gradient-to-r from-white to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-white to-transparent" />
+
+        <div className="funnel-marquee-track">
+          {[0, 1].map((dup) => (
+            <div key={dup} className="flex shrink-0 gap-3 pr-3" aria-hidden={dup === 1}>
+              {items.map((item, i) => {
+                const src = item?.image?.src
+                if (!src) return null
+                const labelIndex = i + 1
+                return (
+                  <button
+                    key={`${item.id || 'slide'}-${dup}-${i}`}
+                    type="button"
+                    onClick={() => setPreviewSrc(src)}
+                    aria-label={`Ampliar depoimento ${labelIndex}`}
+                    className="flex h-[380px] w-[240px] shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-gray-200 bg-white p-1.5 shadow-sm transition hover:border-[#16a34a]/70 hover:shadow-md cursor-pointer"
+                  >
+                    <img
+                      src={src}
+                      alt={`Depoimento ${labelIndex}`}
+                      loading="lazy"
+                      className="h-full w-full rounded-xl object-contain"
+                    />
+                  </button>
+                )
+              })}
+            </div>
+          ))}
+        </div>
       </div>
 
-      {active?.text ? <RichText html={active.text} className="mt-2" /> : null}
+      <p className="mt-1.5 text-center text-xs text-gray-500">
+        Toque numa conversa para ampliar
+      </p>
 
-      {items.length > 1 ? (
-        <div className="mt-3 flex items-center justify-center gap-2">
-          {items.map((item, i) => (
-            <button
-              key={item.id || i}
-              type="button"
-              aria-label={`Slide ${i + 1}`}
-              onClick={() => setIndex(i)}
-              className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                i === index ? 'w-6 bg-[#16a34a]' : 'w-2.5 bg-gray-300'
-              }`}
-            />
-          ))}
+      {previewSrc ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          onClick={() => setPreviewSrc(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <button
+            type="button"
+            onClick={() => setPreviewSrc(null)}
+            aria-label="Fechar"
+            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-gray-900 shadow-lg hover:bg-gray-100 cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <img
+            src={previewSrc}
+            alt="Depoimento ampliado"
+            className="max-h-[88vh] w-auto max-w-full rounded-2xl bg-white object-contain shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          />
         </div>
       ) : null}
     </div>
@@ -508,9 +528,12 @@ export default function FunnelPlayer({ funnel }: { funnel: FunnelData }) {
               const options = (Array.isArray(c.options) ? c.options : []) as FunnelOptionItem[]
               const multiple = Boolean(c.multiple)
               const isGrid2 = d.grid === 'grid-cols-2'
+              const hideIcon = d.icon === 'none'
+              const isStaticChecklist = hideIcon && c.required === false
               const chosenIds = selected[layer.id] ?? []
 
               const onPick = (opt: FunnelOptionItem) => {
+                if (isStaticChecklist) return
                 if (multiple) {
                   setSelected((prev) => {
                     const curr = prev[layer.id] ?? []
@@ -523,6 +546,29 @@ export default function FunnelPlayer({ funnel }: { funnel: FunnelData }) {
                   setSelected((prev) => ({ ...prev, [layer.id]: [opt.id] }))
                   goToStep(opt.destination, opt.id)
                 }
+              }
+
+              if (isStaticChecklist) {
+                return (
+                  <div key={layer.id} className="w-full space-y-2.5">
+                    {c.introduction ? <RichText html={c.introduction} /> : null}
+                    <div className="grid grid-cols-1 gap-2.5">
+                      {options.map((opt) => (
+                        <div
+                          key={opt.id}
+                          className="flex w-full items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-left shadow-sm"
+                        >
+                          <div className="min-w-0 flex-1 break-words leading-snug">
+                            <RichText
+                              html={opt.label}
+                              className="[&_p]:text-[#030712] [&_p]:font-semibold [&_p]:text-[15px] [&_p]:leading-snug"
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )
               }
 
               return (
@@ -546,22 +592,33 @@ export default function FunnelPlayer({ funnel }: { funnel: FunnelData }) {
                           }`}
                         >
                           {hasImg ? (
-                            <div
-                              className={`shrink-0 overflow-hidden rounded-xl bg-gray-50 ${
-                                isGrid2 ? 'w-full aspect-square mb-2' : 'h-12 w-12'
-                              }`}
-                            >
-                              <img
-                                src={opt.image?.src ?? ''}
-                                alt=""
-                                className="h-full w-full object-contain"
-                              />
-                            </div>
+                            opt.image?.type === 'emoji' ? (
+                              <div
+                                className={`flex shrink-0 items-center justify-center rounded-xl bg-gray-50 ${
+                                  isGrid2 ? 'w-full aspect-square mb-2 text-5xl' : 'h-12 w-12 text-3xl'
+                                }`}
+                                aria-hidden="true"
+                              >
+                                <span className="leading-none select-none">{opt.image.src}</span>
+                              </div>
+                            ) : (
+                              <div
+                                className={`shrink-0 overflow-hidden rounded-xl bg-white ${
+                                  isGrid2 ? 'w-full aspect-[4/3] mb-2' : 'h-12 w-12'
+                                }`}
+                              >
+                                <img
+                                  src={opt.image?.src ?? ''}
+                                  alt=""
+                                  className="h-full w-full object-contain"
+                                />
+                              </div>
+                            )
                           ) : null}
-                          <div className={`flex-1 min-w-0 ${isGrid2 ? 'text-center font-bold' : ''}`}>
-                            <RichText html={opt.label} className="[&_p]:text-[#030712] [&_p]:font-semibold [&_p]:text-[15px]" />
+                          <div className={`flex-1 min-w-0 break-words ${isGrid2 ? 'text-center font-bold' : ''}`}>
+                            <RichText html={opt.label} className="[&_p]:text-[#030712] [&_p]:font-semibold [&_p]:text-[15px] [&_p]:leading-snug" />
                           </div>
-                          {!isGrid2 ? (
+                          {!isGrid2 && !hideIcon ? (
                             <span
                               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition ${
                                 active
@@ -620,29 +677,65 @@ export default function FunnelPlayer({ funnel }: { funnel: FunnelData }) {
               const quotes = (Array.isArray(c.quotes) ? c.quotes : []) as FunnelQuoteItem[]
               return (
                 <div key={layer.id} className="w-full space-y-3">
-                  {quotes.map((q) => (
-                    <article
-                      key={q.id}
-                      className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
-                    >
-                      <div className="mb-2 flex items-center gap-3">
-                        {q.image?.src ? (
-                          <img
-                            src={q.image.src}
-                            alt={q.name ?? ''}
-                            className="h-11 w-11 rounded-full object-cover border border-gray-200"
-                          />
+                  {quotes.map((q) => {
+                    const starCount =
+                      typeof q.rate === 'number' && q.rate > 0
+                        ? Math.min(5, Math.round(q.rate))
+                        : 0
+                    return (
+                      <article
+                        key={q.id}
+                        className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm"
+                      >
+                        {q.photo?.src ? (
+                          <div className="w-full overflow-hidden bg-gray-100">
+                            <img
+                              src={q.photo.src}
+                              alt={q.name ?? 'Foto do cliente'}
+                              loading="lazy"
+                              className="block h-auto w-full object-cover"
+                            />
+                          </div>
                         ) : null}
-                        <div>
-                          <div className="text-sm font-bold text-[#030712]">{q.name}</div>
-                          {q.activity ? (
-                            <div className="text-xs text-gray-500">{q.activity}</div>
+                        <div className="p-4">
+                          {(q.image?.src || q.name || q.activity) ? (
+                            <div className="mb-2 flex items-center gap-3">
+                              {q.image?.src ? (
+                                <img
+                                  src={q.image.src}
+                                  alt={q.name ?? ''}
+                                  loading="lazy"
+                                  className="h-12 w-12 shrink-0 rounded-full border border-gray-200 object-cover object-top"
+                                />
+                              ) : null}
+                              <div className="min-w-0">
+                                {q.name ? (
+                                  <div className="text-sm font-bold text-[#030712]">{q.name}</div>
+                                ) : null}
+                                {q.activity ? (
+                                  <div className="text-xs text-gray-500">{q.activity}</div>
+                                ) : null}
+                              </div>
+                            </div>
                           ) : null}
+                          {starCount > 0 ? (
+                            <div
+                              className="mb-2 flex items-center gap-0.5 text-amber-400"
+                              aria-label={`${starCount} de 5 estrelas`}
+                            >
+                              {Array.from({ length: starCount }).map((_, idx) => (
+                                <Star
+                                  key={idx}
+                                  className="h-4 w-4 fill-amber-400 text-amber-400"
+                                />
+                              ))}
+                            </div>
+                          ) : null}
+                          <p className="text-sm leading-relaxed text-gray-700">{q.text}</p>
                         </div>
-                      </div>
-                      <p className="text-sm leading-relaxed text-gray-700">{q.text}</p>
-                    </article>
-                  ))}
+                      </article>
+                    )
+                  })}
                 </div>
               )
             }
