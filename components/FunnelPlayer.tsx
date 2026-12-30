@@ -218,19 +218,12 @@ function WhatsAppAudio({
 }
 
 function ImageCarousel({ items }: { items: FunnelCarouselItem[] }) {
-  const [paused, setPaused] = useState(false)
   const [previewSrc, setPreviewSrc] = useState<string | null>(null)
   if (!items.length) return null
 
   return (
     <div className="w-full">
-      <div
-        className={`funnel-marquee relative overflow-hidden rounded-2xl bg-gray-50/70 py-3 ${
-          paused || previewSrc ? 'funnel-marquee-paused' : ''
-        }`}
-        onTouchStart={() => setPaused(true)}
-        onTouchEnd={() => setPaused(false)}
-      >
+      <div className="funnel-marquee relative overflow-hidden rounded-2xl bg-gray-50/70 py-3">
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-gradient-to-r from-white to-transparent" />
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-white to-transparent" />
 
@@ -262,10 +255,6 @@ function ImageCarousel({ items }: { items: FunnelCarouselItem[] }) {
           ))}
         </div>
       </div>
-
-      <p className="mt-1.5 text-center text-xs text-gray-500">
-        Toque numa conversa para ampliar
-      </p>
 
       {previewSrc ? (
         <div
