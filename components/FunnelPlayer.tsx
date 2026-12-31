@@ -113,6 +113,64 @@ function getYoutubeSrc(videoHtml: unknown): string | null {
   }
 }
 
+function VturbPlayer({
+  playerId,
+  scriptUrl,
+  paddingTop = '177.3399014778325%',
+}: {
+  playerId: string
+  scriptUrl: string
+  paddingTop?: string
+}) {
+  const containerRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+
+    const elementId = `vid-${playerId}`
+    container.innerHTML = ''
+
+    const playerEl = document.createElement('vturb-smartplayer')
+    playerEl.id = elementId
+    playerEl.style.display = 'block'
+    playerEl.style.margin = '0 auto'
+    playerEl.style.width = '100%'
+    playerEl.style.maxWidth = '400px'
+
+    const placeholder = document.createElement('div')
+    placeholder.className = 'vturb-player-placeholder'
+    placeholder.style.position = 'relative'
+    placeholder.style.width = '100%'
+    placeholder.style.padding = `${paddingTop} 0 0`
+    placeholder.style.zIndex = '0'
+    placeholder.style.backgroundColor = 'black'
+    playerEl.appendChild(placeholder)
+    container.appendChild(playerEl)
+
+    const scriptSelector = `script[data-vturb-id="${playerId}"]`
+    const existing = document.head.querySelector(scriptSelector)
+    if (existing) existing.remove()
+
+    const script = document.createElement('script')
+    script.src = scriptUrl
+    script.async = true
+    script.setAttribute('data-vturb-id', playerId)
+    document.head.appendChild(script)
+
+    return () => {
+      container.innerHTML = ''
+    }
+  }, [playerId, scriptUrl, paddingTop])
+
+  return (
+    <div
+      ref={containerRef}
+      className="mx-auto w-full max-w-[400px] overflow-hidden rounded-2xl bg-black shadow-sm"
+    />
+  )
+}
+
 function RichText({ html, className = '' }: { html: unknown; className?: string }) {
   const safe = cleanHtml(html)
   if (!safe) return null
@@ -645,6 +703,23 @@ export default function FunnelPlayer({ funnel }: { funnel: FunnelData }) {
             }
 
             if (layer.type === 'video') {
+              if (
+                typeof c.vturbPlayerId === 'string' &&
+                typeof c.vturbScriptUrl === 'string'
+              ) {
+                return (
+                  <VturbPlayer
+                    key={layer.id}
+                    playerId={c.vturbPlayerId}
+                    scriptUrl={c.vturbScriptUrl}
+                    paddingTop={
+                      typeof c.vturbPaddingTop === 'string'
+                        ? c.vturbPaddingTop
+                        : undefined
+                    }
+                  />
+                )
+              }
               const src = getYoutubeSrc(c.video)
               if (!src) return null
               return (

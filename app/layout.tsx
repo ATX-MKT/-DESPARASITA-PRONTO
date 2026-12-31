@@ -38,8 +38,31 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
           rel="stylesheet"
         />
+        <link
+          rel="preload"
+          href="https://scripts.converteai.net/aca3d7a1-002f-4f56-8bba-9155bc21b194/players/6b367f44471ccf6ac54e7107/v4/player.js"
+          as="script"
+        />
+        <link
+          rel="preload"
+          href="https://scripts.converteai.net/lib/js/smartplayer-wc/v4/smartplayer.js"
+          as="script"
+        />
+        <link
+          rel="preload"
+          href="https://cdn.converteai.net/aca3d7a1-002f-4f56-8bba-9155bc21b194/6b367f229f0464b6050347f9/main.m3u8"
+          as="fetch"
+          crossOrigin="anonymous"
+        />
+        <link rel="dns-prefetch" href="https://cdn.converteai.net" />
+        <link rel="dns-prefetch" href="https://scripts.converteai.net" />
+        <link rel="dns-prefetch" href="https://images.converteai.net" />
+        <link rel="dns-prefetch" href="https://license.vturb.com" />
       </head>
       <body className="antialiased bg-white text-[#030712]" suppressHydrationWarning>
+        <Script id="vturb-plt" strategy="afterInteractive">
+          {`!function(i,n){i._plt=i._plt||(n&&n.timeOrigin?n.timeOrigin+n.now():Date.now())}(window,performance);`}
+        </Script>
         <Script
           id="utmify-utms"
           src="https://cdn.utmify.com.br/scripts/utms/latest.js"
