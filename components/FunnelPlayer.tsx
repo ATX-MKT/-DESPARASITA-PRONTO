@@ -424,52 +424,57 @@ export default function FunnelPlayer({ funnel }: { funnel: FunnelData }) {
       }
     }
 
-    const nextIds = new Set<string>()
-    const addTarget = (dest?: string, itemId?: string) => {
-      if (dest && stepMap.has(dest)) nextIds.add(dest)
-      else if (dest === 'next') {
-        const s = funnel.steps[currentIndex + 1]
-        if (s) nextIds.add(s.id)
-      } else if (itemId && funnel.navigation[itemId]) {
-        const t = funnel.navigation[itemId]
-        if (stepMap.has(t)) nextIds.add(t)
-        else if (t === 'next' && funnel.steps[currentIndex + 1]) {
-          nextIds.add(funnel.steps[currentIndex + 1].id)
+    try {
+      if (typeof window === 'undefined' || typeof window.Image !== 'function') return
+      const nextIds = new Set<string>()
+      const addTarget = (dest?: string, itemId?: string) => {
+        if (dest && stepMap.has(dest)) nextIds.add(dest)
+        else if (dest === 'next') {
+          const s = funnel.steps[currentIndex + 1]
+          if (s) nextIds.add(s.id)
+        } else if (itemId && funnel.navigation[itemId]) {
+          const t = funnel.navigation[itemId]
+          if (stepMap.has(t)) nextIds.add(t)
+          else if (t === 'next' && funnel.steps[currentIndex + 1]) {
+            nextIds.add(funnel.steps[currentIndex + 1].id)
+          }
         }
       }
-    }
 
-    for (const l of currentStep.layers) {
-      const c = (l.content ?? {}) as Record<string, unknown>
-      if (l.type === 'button') addTarget(c.destination as string | undefined, c.id as string | undefined)
-      if (l.type === 'loading') addTarget(c.destination as string | undefined, c.id as string | undefined)
-      if (l.type === 'options' && Array.isArray(c.options)) {
-        for (const opt of c.options as FunnelOptionItem[]) {
-          addTarget(opt.destination, opt.id)
-        }
-      }
-    }
-    if (funnel.steps[currentIndex + 1]) nextIds.add(funnel.steps[currentIndex + 1].id)
-
-    const urls = new Set<string>()
-    nextIds.forEach((id) => {
-      const idx = stepMap.get(id)
-      if (idx === undefined) return
-      const s = funnel.steps[idx]
-      for (const l of s.layers) {
+      for (const l of currentStep.layers) {
         const c = (l.content ?? {}) as Record<string, unknown>
-        if (l.type === 'image') {
-          const src = (c.image as FunnelImage | undefined)?.src
-          if (src) urls.add(src)
+        if (l.type === 'button') addTarget(c.destination as string | undefined, c.id as string | undefined)
+        if (l.type === 'loading') addTarget(c.destination as string | undefined, c.id as string | undefined)
+        if (l.type === 'options' && Array.isArray(c.options)) {
+          for (const opt of c.options as FunnelOptionItem[]) {
+            addTarget(opt.destination, opt.id)
+          }
         }
       }
-    })
+      if (funnel.steps[currentIndex + 1]) nextIds.add(funnel.steps[currentIndex + 1].id)
 
-    urls.forEach((src) => {
-      const img = new window.Image()
-      img.decoding = 'async'
-      img.src = src
-    })
+      const urls = new Set<string>()
+      nextIds.forEach((id) => {
+        const idx = stepMap.get(id)
+        if (idx === undefined) return
+        const s = funnel.steps[idx]
+        for (const l of s.layers) {
+          const c = (l.content ?? {}) as Record<string, unknown>
+          if (l.type === 'image') {
+            const src = (c.image as FunnelImage | undefined)?.src
+            if (src) urls.add(src)
+          }
+        }
+      })
+
+      urls.forEach((src) => {
+        const img = new window.Image()
+        img.decoding = 'async'
+        img.src = src
+      })
+    } catch {
+      // ignore preload errors in restricted browsers
+    }
   }, [currentStepId, currentIndex, currentStep.layers, funnel.navigation, funnel.steps, stepMap])
 
   const goToStep = (dest?: string, itemId?: string) => {

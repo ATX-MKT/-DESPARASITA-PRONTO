@@ -40,7 +40,7 @@ export default function RootLayout({
         />
         <link
           rel="preload"
-          href="https://scripts.converteai.net/aca3d7a1-002f-4f56-8bba-9155bc21b194/players/6b367f44471ccf6ac54e7107/v4/player.js"
+          href="https://scripts.converteai.net/aca3d7a1-002f-4f56-8bba-9155bc21b194/players/6b36988e0e5c2fac86ecf09a/v4/player.js"
           as="script"
         />
         <link
@@ -50,7 +50,29 @@ export default function RootLayout({
         />
         <link
           rel="preload"
-          href="https://cdn.converteai.net/aca3d7a1-002f-4f56-8bba-9155bc21b194/6b367f229f0464b6050347f9/main.m3u8"
+          href="https://cdn.converteai.net/aca3d7a1-002f-4f56-8bba-9155bc21b194/6b369878635a45d31e8e7e19/main.m3u8"
+          as="fetch"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="https://scripts.converteai.net/aca3d7a1-002f-4f56-8bba-9155bc21b194/players/6b368aefd8a6f93e1649bd43/v4/player.js"
+          as="script"
+        />
+        <link
+          rel="preload"
+          href="https://cdn.converteai.net/aca3d7a1-002f-4f56-8bba-9155bc21b194/6b368ac13123cb4258a70853/main.m3u8"
+          as="fetch"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="https://scripts.converteai.net/aca3d7a1-002f-4f56-8bba-9155bc21b194/players/6b36a1db635a45d31e8e8195/v4/player.js"
+          as="script"
+        />
+        <link
+          rel="preload"
+          href="https://cdn.converteai.net/aca3d7a1-002f-4f56-8bba-9155bc21b194/6b36a1d328fb5cf6de128147/main.m3u8"
           as="fetch"
           crossOrigin="anonymous"
         />

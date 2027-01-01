@@ -23,6 +23,13 @@ body {
   overflow-x: hidden;
 }
 
+button,
+[role='button'],
+a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .funnel-rich h1 {
   font-size: 1.55rem;
   line-height: 1.25;
