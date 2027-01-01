@@ -76,6 +76,17 @@ export default function RootLayout({
           as="fetch"
           crossOrigin="anonymous"
         />
+        <link
+          rel="preload"
+          href="https://scripts.converteai.net/aca3d7a1-002f-4f56-8bba-9155bc21b194/players/6b37e8853a1bd7e33d7f2982/v4/player.js"
+          as="script"
+        />
+        <link
+          rel="preload"
+          href="https://cdn.converteai.net/aca3d7a1-002f-4f56-8bba-9155bc21b194/6b37e81e6de3707cc87bb9c5/main.m3u8"
+          as="fetch"
+          crossOrigin="anonymous"
+        />
         <link rel="dns-prefetch" href="https://cdn.converteai.net" />
         <link rel="dns-prefetch" href="https://scripts.converteai.net" />
         <link rel="dns-prefetch" href="https://images.converteai.net" />
